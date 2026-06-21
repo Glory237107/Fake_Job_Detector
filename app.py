@@ -1,64 +1,66 @@
-import pandas as pd
-import re
+import streamlit as st
+from style import apply_styles
 
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score
+apply_styles()
 
-# Load dataset
-data = pd.read_csv("Dataset.csv")
-
-# Keep only needed columns
-data = data[['description', 'fraudulent']]
-
-# Clean function
-def clean_text(text):
-    text = str(text)
-
-    # remove HTML tags
-    text = re.sub(r'<.*?>', '', text)
-
-    # lowercase
-    text = text.lower()
-
-    # remove special characters
-    text = re.sub(r'[^a-zA-Z\s]', ' ', text)
-
-    # remove extra spaces
-    text = re.sub(r'\s+', ' ', text)
-
-    return text
-
-# Apply cleaning
-data['description'] = data['description'].apply(clean_text)
-
-# Convert text to numbers
-vectorizer = TfidfVectorizer(max_features=5000)
-
-X = vectorizer.fit_transform(data['description'])
-y = data['fraudulent']
-
-# Split dataset
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
+# ---------------- PAGE CONFIG ----------------
+st.set_page_config(
+    page_title="AI Fake Job Detection System",
+    layout="wide"
 )
 
-# Train model
-model = LogisticRegression()
-model.fit(X_train, y_train)
+# ---------------- HERO SECTION ----------------
+st.markdown("""
+<div class='main-title'>
+AI Fake Job Detection System
+</div>
 
-# Predict
-y_pred = model.predict(X_test)
+<div class='sub-title'>
+Detect Fake Jobs • Protect Job Seekers • Recommend Trusted Opportunities
+</div>
+""", unsafe_allow_html=True)
 
-# Accuracy
-accuracy = accuracy_score(y_test, y_pred)
+# ---------------- INTRO CARD ----------------
+st.markdown("""
+<div class='card'>
 
-print("Accuracy:", accuracy)
+<h2>Welcome</h2>
 
-import pickle
+This web application uses Machine Learning and Natural Language Processing
+to identify potentially fraudulent job advertisements.
 
-pickle.dump(model, open("model.pkl", "wb"))
-pickle.dump(vectorizer, open("vectorizer.pkl", "wb"))
+The system helps users:
 
-print("Model and vectorizer saved successfully!")
+<ul>
+<li>Analyze suspicious job advertisements</li>
+<li>Identify scam indicators</li>
+<li>Understand why a job may be fake</li>
+<li>Access trusted job opportunities</li>
+<li>Improve awareness of recruitment scams</li>
+</ul>
+
+</div>
+""", unsafe_allow_html=True)
+
+# ---------------- FEATURES ----------------
+col1, col2 = st.columns(2)
+
+with col1:
+    st.markdown("""
+    <div class='card'>
+    <h3>Job Analysis</h3>
+    Paste a job advertisement and receive AI-based scam detection results.
+    </div>
+    """, unsafe_allow_html=True)
+
+with col2:
+    st.markdown("""
+    <div class='card'>
+    <h3>Trusted Jobs</h3>
+    View recommended and filtered job opportunities from verified sources.
+    </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("<br>", unsafe_allow_html=True)
+
+st.info("Use the sidebar menu to navigate through the system.")
