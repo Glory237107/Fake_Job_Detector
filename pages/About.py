@@ -6,7 +6,7 @@ apply_styles()
 # ---------------- HEADER ----------------
 st.markdown("""
 <div class='main-title'>
-About The Project
+About The system
 </div>
 """, unsafe_allow_html=True)
 
@@ -14,9 +14,9 @@ About The Project
 st.markdown("""
 <div class='section-card'>
 
-<h3>Project Overview</h3>
+<h3>System Overview</h3>
 
-This project was developed to help job seekers identify potentially fraudulent job advertisements before applying.  
+This System was developed to help job seekers identify potentially fraudulent job advertisements before applying.  
 The system combines Machine Learning, Natural Language Processing (NLP), and rule-based analysis to evaluate job postings and provide risk assessments.
 
 </div>
@@ -61,7 +61,7 @@ This approach helps users understand both the prediction and the reasoning behin
 st.markdown("""
 <div class='section-card'>
 
-<h3>Project Objectives</h3>
+<h3>System Objectives</h3>
 
 <ul>
 <li>Detect fake job advertisements</li>

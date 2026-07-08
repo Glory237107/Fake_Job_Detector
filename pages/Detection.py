@@ -16,8 +16,11 @@ from job_engine import (
     extract_location,
     search_jobs
 )
+from security import verify_integrity
 
 apply_styles()
+# ---------------- VERIFY FILE INTEGRITY ----------------
+verify_integrity()
 
 # ---------------- LOAD MODEL ----------------
 model = pickle.load(open("model.pkl", "rb"))
@@ -78,36 +81,49 @@ def translate_to_english(text):
 # ---------------- RULE SCORING ----------------
 def scam_score(text):
     keywords = [
-        "urgent", "hurry", "fee", "payment", "deposit",
-        "registration", "earn money", "easy money",
-        "no experience", "work from home", "quick cash"
+        "urgent",
+        "hurry",
+        "fee",
+        "payment",
+        "deposit",
+        "registration",
+        "earn money",
+        "easy money",
+        "no experience",
+        "work from home",
+        "quick cash"
     ]
 
     text = text.lower()
-    return sum(1 for k in keywords if k in text)
+
+    return sum(1 for keyword in keywords if keyword in text)
 
 
+# ---------------- EXPLAIN PREDICTION ----------------
 def explain_job(text):
-    text = text.lower()
     reasons = []
 
-    if any(w in text for w in ["urgent", "hurry"]):
-        reasons.append("Urgency pressure detected")
+    text = text.lower()
 
-    if any(w in text for w in ["fee", "payment", "deposit"]):
-        reasons.append("Payment request detected")
+    if any(word in text for word in ["urgent", "hurry"]):
+        reasons.append("Urgency pressure detected.")
+
+    if any(word in text for word in ["fee", "payment", "deposit", "registration"]):
+        reasons.append("The job requests money or payment.")
+
+    if any(word in text for word in ["earn money", "easy money", "quick cash"]):
+        reasons.append("The advertisement promises unrealistic earnings.")
 
     if "no experience" in text:
-        reasons.append("Low qualification requirement")
+        reasons.append("Very low qualification requirements.")
 
     if "work from home" in text:
-        reasons.append("Remote job claim (verify legitimacy)")
+        reasons.append("Remote work claim (verify legitimacy).")
 
     if not reasons:
-        return ["No strong suspicious indicators detected"]
+        reasons.append("No strong suspicious indicators detected.")
 
     return reasons
-
 
 # ---------------- RISK MODEL ----------------
 def compute_risk(ml_confidence, rule_score):

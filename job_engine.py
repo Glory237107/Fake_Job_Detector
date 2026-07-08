@@ -53,16 +53,18 @@ def normalize_job(job):
 
 def trust_score(job, experience="Any"):
     """
-    Computes a trust score (0–100) for a job advertisement.
+    Computes a realistic trust score (0-100).
     """
 
     title = job["title"].lower()
     company = job["company"].lower()
     description = job["description"].lower()
 
-    score = 50  # Base score
+    # Lower starting score
+    score = 30
 
     # ---------------- Trusted Companies ----------------
+
     trusted_companies = [
         "google",
         "microsoft",
@@ -74,47 +76,95 @@ def trust_score(job, experience="Any"):
         "meta",
         "linkedin",
         "intel",
+        "accenture",
         "deloitte",
-        "accenture"
+        "unicef",
+        "world bank",
+        "who",
+        "undp",
+        "government"
     ]
 
-    if any(company_name in company for company_name in trusted_companies):
-        score += 25
+    if any(c in company for c in trusted_companies):
+        score += 35
+    elif company != "unknown company":
+        # Any company name is better than none
+        score += 15
+
+    # ---------------- Job Description Quality ----------------
+
+    if len(description) > 800:
+        score += 20
+    elif len(description) > 400:
+        score += 12
+    elif len(description) > 150:
+        score += 6
 
     # ---------------- Experience Match ----------------
+
     if experience == "Internship" and "intern" in title:
         score += 15
 
-    elif experience == "Entry level" and any(word in title for word in ["junior", "entry"]):
-        score += 12
+    elif experience == "Entry level" and any(
+        word in title for word in ["junior", "entry", "graduate"]
+    ):
+        score += 15
 
-    elif experience == "Mid level" and any(word in title for word in ["engineer", "developer", "analyst"]):
+    elif experience == "Mid level" and any(
+        word in title for word in [
+            "engineer",
+            "developer",
+            "analyst",
+            "manager"
+        ]
+    ):
         score += 10
 
-    # ---------------- Job Description Quality ----------------
-    if len(description) > 400:
-        score += 10
+    # ---------------- Good Indicators ----------------
 
-    # ---------------- Remote Bonus ----------------
-    if "remote" in description or "work from home" in description:
-        score += 10
+    good_keywords = [
+        "benefits",
+        "insurance",
+        "healthcare",
+        "salary",
+        "requirements",
+        "responsibilities",
+        "full time",
+        "contract"
+    ]
 
-    # ---------------- Scam Penalties ----------------
+    score += sum(3 for k in good_keywords if k in description)
+
+    # ---------------- Scam Indicators ----------------
+
     scam_keywords = [
         "pay to apply",
         "registration fee",
-        "send money",
+        "processing fee",
         "wire transfer",
-        "earn $5000",
-        "quick money",
+        "send money",
         "investment required",
-        "crypto investment"
+        "crypto",
+        "bitcoin",
+        "earn $5000",
+        "earn money fast",
+        "quick cash",
+        "whatsapp only",
+        "telegram"
     ]
 
-    if any(keyword in description for keyword in scam_keywords):
-        score -= 50
+    score -= sum(15 for k in scam_keywords if k in description)
 
-    # ---------------- Clamp Score ----------------
+    # ---------------- Missing Information ----------------
+
+    if company == "unknown company":
+        score -= 20
+
+    if len(description) < 100:
+        score -= 15
+
+    # Clamp
+
     score = max(0, min(score, 100))
 
     return score
